@@ -1,3 +1,4 @@
+// Inti: konfigurasi, pembantu, dan rute dasar
 // Anderla Admin - Cloudflare Worker (terpisah dari web utama)
 // Login: email + kata sandi akun admin di Supabase. Hanya email di ADMIN_EMAILS yang boleh masuk.
 // Rahasia: SUPABASE_SERVICE_KEY (Secret) hanya dipakai di server ini, tidak pernah dikirim ke browser.
@@ -1484,8 +1485,7 @@ try{var d=await api("/api/me");showApp(d.email)}catch(e){if(e.message!=="auth")s
 </html>
 `;
 
-// ===== Langkah 63b: ADMIN - aktivitas, error, lupa/reset sandi lewat OTP =====
-// Tempel di PALING BAWAH file anderla-admin (setelah langkah 48). Butuh binding D1 bernama DB di worker admin.
+// Aktivitas, error, lupa sandi dengan OTP
 // Kode OTP dibuat dan dikirim oleh Supabase ke email pemilik akun. Admin tidak pernah melihat kodenya.
 
 // Penyambung untuk admin versi lama (tanpa API_HOOKS / ADMIN_ADDON)
@@ -1872,8 +1872,7 @@ else if(e.target&&e.target.closest&&e.target.closest("#rf")&&cur)show(cur)},true
 })();
 `);
 
-// ===== Langkah 81a: ADMIN - Pusat Keamanan (server) =====
-// Tempel di PALING BAWAH file anderla-admin (setelah langkah 63b). Butuh binding D1 bernama DB (sudah ada dari langkah 63).
+// Pusat Keamanan (server)
 // Mencatat percobaan login admin (IP, negara, kota), mendeteksi serangan, membuat insiden otomatis, dan bisa memblokir IP.
 const SEC_RULES = [
   { name: "Brute force login admin", kinds: ["login_gagal", "login_banjir"], min: 5, hi: 15, sev: 3, up: 4 },
@@ -2353,8 +2352,7 @@ async function secAksi(request, env, out, myIp, who) {
   return out({ ok: true });
 }
 
-// ===== Langkah 81b: ADMIN - Pusat Keamanan (tampilan) + navigasi bawah dirapikan =====
-// Tempel di PALING BAWAH file anderla-admin, SETELAH langkah 81a. Hanya tampilan.
+// Pusat Keamanan (tampilan)
 ADMIN_ADDON.push(`
 (function(){
 if(window.__sek81)return;window.__sek81=1;
@@ -2733,8 +2731,7 @@ setTimeout(function(){buatTab();rapikan()},1200);
 })();
 `);
 
-// ===== LANGKAH 87d (WORKER ADMIN): tombol Blokir langsung di setiap baris Log langsung =====
-// Tempel di PALING BAWAH worker anderla-admin, setelah langkah 81b. Hanya tampilan; tidak mengubah data.
+// Tombol blokir di log
 (function () {
   var P = [
     [
@@ -2789,8 +2786,7 @@ function blokir(i){`,
   if (!ok) ADMIN_ADDON.push("console.warn('langkah87d gagal: " + bad.join(",") + "')");
 })();
 
-// ===== LANGKAH 88 (WORKER ADMIN): Arsip keamanan + blokir otomatis bot pemindai =====
-// Tempel di PALING BAWAH worker anderla-admin, setelah langkah 81b dan 87d.
+// Arsip keamanan dan blokir bot
 // 1) Insiden berstatus Ditangani/Selesai pindah ke halaman Arsip keamanan (menu Lainnya), lengkap dengan lognya.
 // 2) Halaman Keamanan hanya menampilkan insiden baru.
 // 3) IP yang memindai celah situs, menebak kode peluncuran, memprobing API admin, atau membanjiri permintaan diblokir otomatis 24 jam
@@ -3019,8 +3015,7 @@ var PRIM=["sum","ord","usr","sek"];`,
   if (!ok) ADMIN_ADDON.push("console.warn('langkah88 gagal: " + bad.join(",") + "')");
 })();
 
-// ===== LANGKAH 89 (WORKER ADMIN): rapikan tampilan halaman Keamanan (tidak bertumpuk) =====
-// Tempel di PALING BAWAH worker anderla-admin, setelah langkah 88. Hanya tampilan (CSS), data tidak berubah.
+// Tata letak halaman keamanan
 ADMIN_ADDON.push(`(function(){if(window.__sek89)return;window.__sek89=1;
 var C="";
 C+=".s81{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)}";
@@ -3048,9 +3043,7 @@ C+="#tt81,.toast81,.tst81{bottom:calc(env(safe-area-inset-bottom) + 96px)}";
 var st=document.createElement("style");st.id="css89";st.textContent=C;document.head.appendChild(st);
 })();`);
 
-// ===== LANGKAH 93 (WORKER ADMIN): peta hanya ancaman aktif + panel Cloudflare (serangan yang ditahan Cloudflare ikut terlihat) =====
-// Tempel di PALING BAWAH worker anderla-admin, setelah langkah 89.
-// Panel Cloudflare butuh 2 Secret di worker admin: CF_API_TOKEN dan CF_ZONE_ID (panduan di langkah93_cara_pasang.txt). Tanpa itu, panel hanya menampilkan petunjuk.
+// Peta ancaman dan panel Cloudflare
 let SEC93_CF = { t: 0, d: null };
 async function sec93Gql(env, query, vars) {
   const r = await fetch("https://api.cloudflare.com/client/v4/graphql", {
@@ -3260,8 +3253,7 @@ setInterval(cf93,60000);
   if (!ok) ADMIN_ADDON.push("console.warn('langkah93 gagal: " + bad.join(",") + "')");
 })();
 
-// ===== LANGKAH 96b: ADMIN - Moderasi laporan chat (kartu "Laporan pengguna" di menu Keamanan) =====
-// Tempel di PALING BAWAH worker anderla-admin, setelah langkah 89 (dan 93 kalau sudah). Jalankan SQL 96a di Supabase lebih dulu.
+// Moderasi laporan chat
 // Tindakan: abaikan, selesai, hapus pesan yang dilaporkan, sembunyikan akun dari Global, batasi chat 7 hari, cabut batas.
 const LAP96_ACT = ["abaikan", "selesai", "hapus_pesan", "sembunyikan", "batasi", "cabut"];
 function lap96Ids(list) {
@@ -3492,8 +3484,7 @@ setInterval(lp96,45000);
   if (!ok) ADMIN_ADDON.push("console.warn('langkah96 gagal: " + bad.join(",") + "')");
 })();
 
-// ===== LANGKAH 111c: IKON "MASUKAN" DI WEB ADMIN =====
-// Tempel di PALING BAWAH worker admin (anderla-admin).
+// Ikon masukan
 if (typeof ADMIN_ADDON !== "undefined") {
   ADMIN_ADDON.push(`<style>
 #mk111{position:fixed;right:12px;bottom:92px;z-index:99998;width:52px;height:52px;border-radius:50%;border:0;background:#25d366;color:#04210f;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
@@ -3510,8 +3501,7 @@ setTimeout(add,1500);
 </script>`);
 }
 
-// ===== LANGKAH 111c: IKON "MASUKAN" DI WEB ADMIN =====
-// Tempel di PALING BAWAH worker admin (anderla-admin).
+// Ikon masukan
 if (typeof ADMIN_ADDON !== "undefined") {
   ADMIN_ADDON.push(`<style>
 #mk111{position:fixed;right:12px;bottom:92px;z-index:99998;width:52px;height:52px;border-radius:50%;border:0;background:#25d366;color:#04210f;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
@@ -3528,8 +3518,7 @@ setTimeout(add,1500);
 </script>`);
 }
 
-// ===== LANGKAH 111c v5: IKON MASUKAN + TAMPILAN LOGIN ADMIN =====
-// Tempel di PALING BAWAH worker admin (anderla-admin). Hanya tampilan (CSS) + satu ikon.
+// Ikon masukan dan tampilan login
 if (typeof ADMIN_ADDON !== "undefined") {
   ADMIN_ADDON.push(`<style>
 body{background:radial-gradient(900px 500px at 85% -10%,#2a1b6e 0%,transparent 60%),radial-gradient(800px 500px at -10% 40%,#12306b 0%,transparent 55%),#070a18 !important}
@@ -3551,8 +3540,7 @@ setTimeout(add,1500);
 </script>`);
 }
 
-// ===== LANGKAH 113b (WORKER ADMIN): MENU "UJI COBA" DI BAWAH PELUNCURAN =====
-// Tempel di PALING BAWAH worker anderla-admin (anderla-admin), setelah semua kode lama. Lalu Deploy.
+// Menu uji coba
 // Mengatur masa uji coba akses penuh (hari) yang dibaca worker utama lewat tabel kv di D1 "anderla-db".
 async function tr113Read(env) {
   const v = { days: 0, start: 0, end: 0, active: false, left: 0 };
@@ -3679,7 +3667,6 @@ nv.parentNode.insertBefore(n,nv.nextSibling)}}
 pasang();setTimeout(pasang,800);setTimeout(pasang,2000);setTimeout(pasang,4000);
 })();`);
 
-// Perbaikan ikon amplop hijau (langkah 111c lama gagal karena memuat <style> di dalam <script>).
 ADMIN_ADDON.push(`(function(){if(window.__mk113)return;window.__mk113=1;
 var C="";
 C+="#mk111,#mk113{position:fixed;right:12px;bottom:92px;z-index:99998;width:52px;height:52px;border-radius:50%;background:#25d366;color:#04210f;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.45);text-decoration:none;display:flex;align-items:center;justify-content:center}";
@@ -3692,8 +3679,7 @@ a.textContent=String.fromCharCode(9993);document.body.appendChild(a)}
 add();setTimeout(add,1000);setTimeout(add,3000);
 })();`);
 
-// ===== LANGKAH 114d (WORKER ADMIN): MENU "BELAJAR" (jadwal, syarat nilai, mode uji ujian) =====
-// Tempel di PALING BAWAH worker anderla-admin, setelah langkah 113b. Lalu Deploy.
+// Menu belajar
 // Mengatur Anderla Belajar lewat tabel kv di D1 anderla-db (dibaca worker utama).
 const BL114_DAY = 86400000;
 async function bl114Read(env) {
@@ -3859,8 +3845,8 @@ var n=nr.cloneNode(false);n.className="nv";n.setAttribute("data-t","bljr");n.inn
 nr.parentNode.insertBefore(n,nr.nextSibling)}}
 pasang();setTimeout(pasang,1500);setTimeout(pasang,3000);setTimeout(pasang,5000);
 })();`);
-// ===== LANGKAH 123c (WORKER ADMIN) - VERSI AMAN DITEMPEL DI BAWAH (boleh walau 123b lama masih ada) =====
-// Tempel di PALING BAWAH worker anderla-admin, lalu Deploy. Tidak perlu menghapus apa pun. Aman bila tertempel dua kali.
+
+// Pertahanan berlapis
 if (!globalThis.__d124) {
   globalThis.__d124 = 1;
   {
@@ -4207,8 +4193,8 @@ k.onclick=function(e){e.stopPropagation();buka("blk")};
 ref.parentNode.insertBefore(k,ref.nextSibling)}}
 pasang();setTimeout(pasang,800);setTimeout(pasang,2000);setTimeout(pasang,4000);
 })();`);
-// ===== LANGKAH 125 (WORKER ADMIN): perbaiki tombol Blokir IP + tombol "Cek & perbaiki" =====
-// Tempel di PALING BAWAH worker anderla-admin, lalu Deploy. Tidak perlu menghapus apa pun.
+
+// Tombol blokir IP
 if (!globalThis.__d125) {
   globalThis.__d125 = 1;
   {
@@ -4360,8 +4346,8 @@ c.appendChild(btn);c.appendChild(res);box.appendChild(c)}
 new MutationObserver(kartu).observe(document.body,{childList:true,subtree:true});
 })();`);
 }
-// ===== LANGKAH 126 (WORKER ADMIN): IP terblokir hanya tampil di menu IP Diblokir =====
-// Tempel di PALING BAWAH worker anderla-admin, lalu Deploy. Tidak perlu menghapus apa pun.
+
+// Daftar IP terblokir
 ADMIN_ADDON.push(`(function(){
 if(window.__pd126)return;window.__pd126=1;
 function sembunyi(e){if(e&&e.style.display!=="none")e.style.display="none"}
@@ -4375,8 +4361,7 @@ new MutationObserver(rapikan).observe(document.body,{childList:true,subtree:true
 rapikan();
 })();`);
 
-// ===== LANGKAH 131b (WORKER ADMIN): PANEL BELAJAR BARU (jadwal, jam ujian, pengumuman, peserta) =====
-// Tempel di PALING BAWAH worker anderla-admin, lalu Deploy. Tidak perlu menghapus apa pun.
+// Panel belajar
 if (!globalThis.__h131a) {
   globalThis.__h131a = 1;
   {
@@ -4759,8 +4744,7 @@ var mo=0;(function coba(){pasang();if(++mo<12)setTimeout(coba,700)})();
   }
 }
 
-// ===== LANGKAH 133b (WORKER ADMIN anderla-admin): perbaikan tampilan HP + blokir salah sasaran =====
-// Tempel di PALING BAWAH worker anderla-admin, lalu Deploy. Tidak perlu hapus apa pun.
+// Tampilan HP
 if (!globalThis.__x133b) {
   globalThis.__x133b = true;
 
@@ -4817,8 +4801,7 @@ rapikan();
 })();`);
 }
 
-// ===== LANGKAH 142 (WORKER ADMIN anderla-admin): garis tipis, latar titik biru, mode terang dan gelap =====
-// Tempel di PALING BAWAH worker anderla-admin, lalu Deploy. Tidak perlu hapus apa pun.
+// Garis tipis dan tema
 // Hanya tampilan: tidak mengubah login, data, tombol, atau alamat API.
 if (typeof ADMIN_ADDON !== "undefined" && !globalThis.__a142) {
 globalThis.__a142 = 1;
@@ -4973,8 +4956,7 @@ window.addEventListener("scroll",function(){var t=D.querySelector(".top");if(t)t
 })();`);
 }
 
-// ===== LANGKAH 145 (WORKER ADMIN anderla-admin): paket aktif otomatis dari notifikasi uang masuk =====
-// Tempel di PALING BAWAH worker anderla-admin, lalu Deploy. Tidak perlu hapus apa pun.
+// Paket aktif dari notifikasi pembayaran
 // Butuh Secret BAYAR_NOTIF_KEY (acak, minimal 24 huruf/angka). Tanpa Secret itu, fitur ini mati.
 // HP penerima uang meneruskan notifikasi DANA/GoPay ke POST /api/notif-bayar dengan header x-kunci.
 if (typeof api === "function" && !globalThis.__a145) {
@@ -5035,4 +5017,103 @@ api = async function (request, env, url) {
   if (url.pathname === "/api/notif-bayar") return notif145(request, env);
   return API145(request, env, url);
 };
+}
+
+// Warna dan latar
+if (typeof ADMIN_ADDON !== "undefined" && !globalThis.__a150) {
+globalThis.__a150 = 1;
+ADMIN_ADDON.push(`(function(){
+if(window.__g148)return;window.__g148=1;
+var D=document,R=D.documentElement;
+function svg(terang){
+var a=9301,i,x,y,r,o,s="";function acak(){a=(a*9301+49297)%233280;return a/233280}
+var warna=terang?["#8a5a36","#1f5fd6","#d92b45"]:["#ffffff","#7fb0ff","#ff8095"];
+for(i=0;i<170;i++){x=Math.round(acak()*600);y=Math.round(acak()*1000);r=(0.5+acak()*acak()*1.7).toFixed(1);o=((terang?0.22:0.3)+acak()*0.6).toFixed(2);
+s+="<circle cx='"+x+"' cy='"+y+"' r='"+r+"' fill='"+warna[i%7===0?1:i%11===0?2:0]+"' fill-opacity='"+o+"'/>"}
+function kabut(id,w,op){return "<radialGradient id='"+id+"'><stop offset='0' stop-color='"+w+"' stop-opacity='"+op+"'/><stop offset='1' stop-color='"+w+"' stop-opacity='0'/></radialGradient>"}
+var x0="<svg xmlns='http://www.w3.org/2000/svg' width='600' height='1000' viewBox='0 0 600 1000'><defs>"+kabut("b","#1f6bff",terang?0.17:0.3)+kabut("m","#ff2d55",terang?0.14:0.24)+"</defs>"
++"<ellipse cx='70' cy='150' rx='390' ry='320' fill='url(#b)'/><ellipse cx='560' cy='760' rx='400' ry='340' fill='url(#m)'/><ellipse cx='300' cy='470' rx='330' ry='90' transform='rotate(-32 300 470)' fill='url(#b)'/>"+s+"</svg>";
+return 'url("data:image/svg+xml,'+encodeURIComponent(x0)+'")';
+}
+var T="html[data-theme=light]",U="html[data-tema=light]";
+function dua(sel){return sel.split(",").map(function(s){return "html[data-theme][data-theme][data-theme] "+s+",html[data-tema][data-tema][data-tema] "+s}).join(",")}
+function cerah(sel){return sel.split(",").map(function(s){var x=s===""?"":" "+s;return T+T.slice(4)+T.slice(4)+x+","+U+U.slice(4)+U.slice(4)+x}).join(",")}
+var lapis="#drawer,#upg,#bl114,#ngb,#ms83 #v83l,#ms83 #v83c,#ms83 #rw94,#ms83 #sw94,#prf,#pd123,#bj";
+var css=":root{--galg:"+svg(false)+";--galt:"+svg(true)+"}"
++"html[data-theme][data-theme],html[data-tema][data-tema]{--bg139:none;--bg140:none;--bg142:none;--dot:transparent;--gal:var(--galg);--merah:#ff2d55;--biru:#1f6bff}"
++cerah("")+"{--gal:var(--galt);--bg:#f5ecdf;--sf:#f1e6d4;--card:#fbf5ea;--card2:#efe3d0;--field:#efe3d0;--capbg:#fbf5ea;--ba:#fbf5ea;--dr:#f8f0e2;--gl:#fbf5ea;--code:#efe3d0;--hov:#eee1cc;--hdr:rgba(245,236,223,.92);--side:#f8f0e2;--line:rgba(86,54,30,.16);--ln:rgba(86,54,30,.18);--fg:#2b1d12;--tx:#2b1d12;--mu:#6b5644;--mut:#6b5644;--muted:#6b5644}"
+/* galaksi: layar chat dan masuk memakai kanvas berputar, lapisan lain memakai gambar */
++dua("#chat,#auth,#chat .top")+"{background:transparent!important}"
++dua(lapis)+"{background-image:var(--gal)!important;background-color:var(--bg,#05060f)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}"
++"html[data-tema][data-tema][data-tema][data-tema][data-tema] body{background-image:var(--gal)!important;background-color:var(--bg)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}"
++dua("#ngb .ngh,#ms83 #v83l .hd,#ms83 #v83c .hd")+"{background:transparent!important}"
+/* garis berputar biru merah pada kotak tanya */
++dua(".capwrap .glow")+"{display:block!important;position:absolute;inset:-3px;border-radius:22px;overflow:hidden;filter:blur(10px);opacity:.85;pointer-events:none}"
++dua(".capwrap .capsule,.capwrap .capsule:focus-within")+"{position:relative;overflow:hidden;padding:2px!important;border-radius:20px!important;border:0!important;background:var(--line)!important;box-shadow:none!important}"
++dua(".capwrap .spin")+"{display:block!important;position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1/1;animation:putar148 3.6s linear infinite;background:conic-gradient(from 0deg,#1f6bff,#1f6bff 40deg,transparent 110deg,#ff2d55 180deg,#ff2d55 220deg,transparent 290deg,#1f6bff)!important}"
++dua(".capsule .capin")+"{position:relative;border-radius:18px!important}"
++"@keyframes putar148{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}"
+/* tombol utama dan gelembung: biru ke merah menyala */
++dua("#auth .card .btn.primary,.btn.pri,.btn.primary,#upg .ubtn:not(.ghost),#send,#ms83 .cm #sn83,nav a.in,a.cta,a.btn.p,.mw.u .m.u,#ms83 .mcol .mw.me .bb,#ngb .ngb.u")+"{background:linear-gradient(120deg,#1f6bff,#8b3bd6 52%,#ff2d55)!important;color:#fff!important}"
++dua("#auth .card .btn.primary,.btn.pri,.btn.primary,#upg .ubtn:not(.ghost),nav a.in,a.cta,a.btn.p")+"{box-shadow:0 0 18px -4px rgba(31,107,255,.75),0 0 22px -6px rgba(255,45,85,.75)!important}"
++dua("#chat .top .ib,.th135,.tm134,.tm136,#tm142b")+"{box-shadow:0 0 12px -5px #1f6bff,0 0 14px -7px #ff2d55!important}";
+var st=D.createElement("style");st.id="g148";st.textContent=css;
+var tm=D.createElement("style");tm.id="g148t";
+
+/* Mode terang: semua latar putih dijadikan putih kecokelatan */
+var WARNA=new RegExp("rgba?[(][^)]*[)]|#[0-9a-fA-F]{3,8}","g");
+function urai(t){var a;if(t.charAt(0)==="#"){var h=t.slice(1);if(h.length<6)h=h.split("").map(function(c){return c+c}).join("");a=[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16),h.length===8?parseInt(h.slice(6,8),16)/255:1]}
+else{a=t.slice(t.indexOf("(")+1,-1).split(",").map(parseFloat);if(a.length<4)a.push(1)}return a.some(isNaN)?null:a}
+function krem(t){var a=urai(t);if(!a||a[3]<0.5)return t;var l=(0.2126*a[0]+0.7152*a[1]+0.0722*a[2])/255,s=Math.max(a[0],a[1],a[2])-Math.min(a[0],a[1],a[2]);
+if(l<0.88||s>22)return t;var c=l>=0.995?"251,245,234":l>=0.97?"246,238,225":"239,227,208";return "rgba("+c+","+a[3]+")"}
+function pecah(t,pemisah){var h=[],d=0,q="",x="",i,c;for(i=0;i<t.length;i++){c=t.charAt(i);if(q){if(c===q)q=""}else if(c==='"'||c==="'")q=c;else if(c==="(")d++;else if(c===")")d--;if(c===pemisah&&!d&&!q){h.push(x);x=""}else x+=c}h.push(x);return h}
+function jalan(rules,hasil){var i,r,j,isi,d,p,n,v,baru,sel;for(i=0;i<rules.length;i++){r=rules[i];
+if(r.media&&r.cssRules){var dalam=[];jalan(r.cssRules,dalam);if(dalam.length)hasil.push("@media "+r.media.mediaText+"{"+dalam.join("")+"}");continue}
+if(!r.selectorText||!r.style||r.selectorText===":root"||r.selectorText.indexOf("=dark")>-1||r.selectorText.indexOf('="dark"')>-1)continue;
+isi=pecah(r.style.cssText,";");baru="";
+for(j=0;j<isi.length;j++){d=isi[j];p=d.indexOf(":");if(p<1)continue;n=d.slice(0,p).trim();
+if(n!=="background"&&n!=="background-color"&&n!=="background-image")continue;v=d.slice(p+1).trim();
+var penting=v.indexOf("!important")>-1;if(penting)v=v.replace("!important","").trim();
+if(v.indexOf("url(")<0)v=v.replace(WARNA,krem);
+baru+=n+":"+v+(penting?"!important":"")+";"}
+if(!baru)continue;
+sel=pecah(r.selectorText,",").map(function(s){s=s.trim();var awal=D.documentElement.hasAttribute("data-theme")?T:U;
+if(s.indexOf("html")===0)return awal+s.slice(4);if(s.indexOf(":root")===0)return awal+s.slice(5);return awal+" "+s}).join(",");
+hasil.push(sel+"{"+baru+"}")}}
+function tema(){return R.getAttribute("data-theme")||R.getAttribute("data-tema")}
+function susun(){
+if(tema()!=="light"){tm.textContent="";return}
+var hasil=[],i,s,rules;
+for(i=0;i<D.styleSheets.length;i++){s=D.styleSheets[i];if(s.ownerNode===tm||s.ownerNode===st)continue;try{rules=s.cssRules}catch(e){continue}jalan(rules,hasil)}
+tm.textContent=hasil.join("")}
+function akhir(){if(!st.isConnected||st.nextSibling!==tm||tm.nextSibling){D.body.appendChild(st);D.body.appendChild(tm)}}
+var tunggu=0;function nanti(){clearTimeout(tunggu);tunggu=setTimeout(function(){akhir();susun()},90)}
+function mulai(){
+akhir();susun();
+new MutationObserver(nanti).observe(R,{attributes:true,attributeFilter:["data-theme","data-tema"]});
+new MutationObserver(function(l){var i,j,n;for(i=0;i<l.length;i++){if(l[i].target===tm||l[i].target===st)continue;
+if(l[i].target.nodeName==="STYLE"){nanti();return}
+for(j=0;j<l[i].addedNodes.length;j++){n=l[i].addedNodes[j];if(n!==tm&&n!==st&&n.nodeType===1&&(n.nodeName==="STYLE"||(n.querySelector&&n.querySelector("style")))){nanti();return}}}}).observe(R,{childList:true,subtree:true});
+setTimeout(nanti,900);setTimeout(nanti,2600);
+if(window.setBgTheme&&tema())window.setBgTheme(tema())}
+if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",mulai);else mulai();
+})();
+`);
+}
+
+// Tombol biru dan latar polos
+if (typeof ADMIN_ADDON !== "undefined" && !globalThis.__a156) {
+globalThis.__a156 = 1;
+const POLOS156 = [
+  ['":root{--galg:"+svg(false)+";--galt:"+svg(true)+"}"', '":root{--galg:none;--galt:none}"'],
+  ['"{--gal:var(--galt);--bg:#f5ecdf;--sf:#f1e6d4;--card:#fbf5ea;--card2:#efe3d0;--field:#efe3d0;--capbg:#fbf5ea;--ba:#fbf5ea;--dr:#f8f0e2;--gl:#fbf5ea;--code:#efe3d0;--hov:#eee1cc;--hdr:rgba(245,236,223,.92);--side:#f8f0e2;--line:rgba(86,54,30,.16);--ln:rgba(86,54,30,.18);--fg:#2b1d12;--tx:#2b1d12;--mu:#6b5644;--mut:#6b5644;--muted:#6b5644}"', '"{--gal:none}"'],
+  ['if(tema()!=="light"){tm.textContent="";return}', 'if(true){tm.textContent="";return}'],
+  ['linear-gradient(120deg,#1f6bff,#8b3bd6 52%,#ff2d55)', '#2563eb'],
+  ['0 0 18px -4px rgba(31,107,255,.75),0 0 22px -6px rgba(255,45,85,.75)', 'none'],
+  ['0 0 12px -5px #1f6bff,0 0 14px -7px #ff2d55', 'none'],
+];
+const polos156 = (t) => { for (const u of POLOS156) t = t.split(u[0]).join(u[1]); return t; };
+const JS156 = `(function(){if(window.__g154)return;window.__g154=1;var s=document.createElement('style');s.id='g154';s.textContent='html[data-theme=dark][data-theme][data-theme],html[data-tema=dark][data-tema][data-tema]{--bg:#000000;--dr:#000000;--side:#000000;--hdr:rgba(0,0,0,.95);--gal:none}html[data-theme=light][data-theme][data-theme],html[data-tema=light][data-tema][data-tema]{--bg:#ffffff;--dr:#ffffff;--side:#ffffff;--hdr:rgba(255,255,255,.95);--gal:none}html[data-theme] #bg,html[data-tema] #bg,#sky,.neb{display:none!important}html[data-theme][data-theme][data-theme][data-theme] body,html[data-tema][data-tema][data-tema][data-tema] body,html[data-theme][data-theme][data-theme][data-theme] #drawer,html[data-tema][data-tema][data-tema][data-tema] #drawer,html[data-theme][data-theme][data-theme][data-theme] #upg,html[data-tema][data-tema][data-tema][data-tema] #upg,html[data-theme][data-theme][data-theme][data-theme] #bl114,html[data-tema][data-tema][data-tema][data-tema] #bl114,html[data-theme][data-theme][data-theme][data-theme] #ngb,html[data-tema][data-tema][data-tema][data-tema] #ngb,html[data-theme][data-theme][data-theme][data-theme] #ms83 #v83l,html[data-tema][data-tema][data-tema][data-tema] #ms83 #v83l,html[data-theme][data-theme][data-theme][data-theme] #ms83 #v83c,html[data-tema][data-tema][data-tema][data-tema] #ms83 #v83c,html[data-theme][data-theme][data-theme][data-theme] #ms83 #rw94,html[data-tema][data-tema][data-tema][data-tema] #ms83 #rw94,html[data-theme][data-theme][data-theme][data-theme] #ms83 #sw94,html[data-tema][data-tema][data-tema][data-tema] #ms83 #sw94,html[data-theme][data-theme][data-theme][data-theme] #prf,html[data-tema][data-tema][data-tema][data-tema] #prf,html[data-theme][data-theme][data-theme][data-theme] #pd123,html[data-tema][data-tema][data-tema][data-tema] #pd123,html[data-theme][data-theme][data-theme][data-theme] #bj,html[data-tema][data-tema][data-tema][data-tema] #bj,html[data-theme][data-theme][data-theme][data-theme] .end,html[data-tema][data-tema][data-tema][data-tema] .end{background-image:none!important;background-color:var(--bg)!important}html[data-theme][data-theme][data-theme][data-theme] .hero2.top::before,html[data-tema][data-tema][data-tema][data-tema] .hero2.top::before,html[data-theme][data-theme][data-theme][data-theme] .hero::before,html[data-tema][data-tema][data-tema][data-tema] .hero::before,html[data-theme][data-theme][data-theme][data-theme] body::before,html[data-tema][data-tema][data-tema][data-tema] body::before,html[data-theme][data-theme][data-theme][data-theme] body::after,html[data-tema][data-tema][data-tema][data-tema] body::after,html[data-theme][data-theme][data-theme][data-theme] #drawer::before,html[data-tema][data-tema][data-tema][data-tema] #drawer::before{background:none!important}';function p(){document.body.appendChild(s)}p();setTimeout(p,1500);setTimeout(p,4000)})();`;
+for (let n = 0; n < ADMIN_ADDON.length; n++) ADMIN_ADDON[n] = polos156(String(ADMIN_ADDON[n]));
+ADMIN_ADDON.push(JS156);
 }

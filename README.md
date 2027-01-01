@@ -8,13 +8,58 @@ Karya Andi Erlangga, XII Teknik Komputer dan Jaringan, SMKN 2 Luwu, untuk Traspa
 
 ## Susunan
 
-| Folder | Isi | Penyimpanan |
-|---|---|---|
-| `web-utama/worker.js` | Aplikasi dan API pengguna | Supabase, D1, KV, Pinecone |
-| `web-admin/worker.js` | Panel pengelola | D1, Supabase |
-| `web-bantuan/worker.js` | Laporan, saran, dan rating | D1 |
+Ada tiga web, masing-masing satu Cloudflare Worker.
 
-Ketiganya adalah Cloudflare Worker. HTML, CSS, dan JavaScript berada dalam satu berkas tiap web.
+| Web | Isi | Penyimpanan |
+|---|---|---|
+| `web-utama` | Aplikasi dan API pengguna | Supabase, D1, KV, Pinecone |
+| `web-admin` | Panel pengelola | D1, Supabase |
+| `web-bantuan` | Laporan, saran, dan rating | D1 |
+
+Setiap web punya:
+
+- `src/`: kode sumber, dipisah per fungsi
+- `urutan.txt`: urutan penggabungan berkas
+- `worker.js`: hasil gabungan yang siap dipasang
+
+| Folder | Berkas | Isi |
+|---|---|---|
+| `web-utama/src/ai/` | 15 | Penyedia AI, cadangan, pencarian web, cache jawaban |
+| `web-utama/src/aset/` | 8 | Gambar dan ikon |
+| `web-utama/src/belajar/` | 12 | Mode Belajar, kuis, peringkat, sertifikat |
+| `web-utama/src/halaman/` | 18 | Beranda, Tentang, syarat, privasi |
+| `web-utama/src/inti/` | 6 | Konfigurasi, pembantu, dan pengarah permintaan |
+| `web-utama/src/keamanan/` | 10 | Pembatasan permintaan, blokir IP, enkripsi |
+| `web-utama/src/notifikasi/` | 2 | Notifikasi push |
+| `web-utama/src/obrolan/` | 15 | AI Chat, ingatan, karakter, riwayat, suara di obrolan |
+| `web-utama/src/panggilan/` | 8 | Telepon suara dan video |
+| `web-utama/src/pembayaran/` | 1 | Layar bayar dan paket aktif otomatis |
+| `web-utama/src/pengguna/` | 10 | Paket, jatah, profil, member, uji coba |
+| `web-utama/src/pesan/` | 15 | Pesan antar pengguna |
+| `web-utama/src/pwa/` | 2 | Pasang sebagai aplikasi |
+| `web-utama/src/story/` | 3 | Status 24 jam |
+| `web-utama/src/suara/` | 4 | Teks menjadi suara |
+| `web-utama/src/tampilan/` | 20 | Warna, tema, tata letak |
+| `web-admin/src/belajar/` | 2 | Mode Belajar, kuis, peringkat, sertifikat |
+| `web-admin/src/inti/` | 1 | Konfigurasi, pembantu, dan pengarah permintaan |
+| `web-admin/src/keamanan/` | 9 | Pembatasan permintaan, blokir IP, enkripsi |
+| `web-admin/src/masukan/` | 3 | Masukan pengguna di panel |
+| `web-admin/src/pembayaran/` | 1 | Layar bayar dan paket aktif otomatis |
+| `web-admin/src/pengguna/` | 2 | Paket, jatah, profil, member, uji coba |
+| `web-admin/src/pesan/` | 1 | Pesan antar pengguna |
+| `web-admin/src/tampilan/` | 4 | Warna, tema, tata letak |
+| `web-bantuan/src/halaman/` | 4 | Beranda, Tentang, syarat, privasi |
+| `web-bantuan/src/inti/` | 1 | Konfigurasi, pembantu, dan pengarah permintaan |
+| `web-bantuan/src/keamanan/` | 1 | Pembatasan permintaan, blokir IP, enkripsi |
+| `web-bantuan/src/tampilan/` | 4 | Warna, tema, tata letak |
+
+Folder `arsip/` berisi kode lama yang sudah tidak dipakai. Disimpan sebagai riwayat, tidak ikut digabung.
+
+## Menggabungkan
+
+```
+node build.mjs
+```
 
 ## Fitur
 
@@ -35,14 +80,15 @@ Ketiganya adalah Cloudflare Worker. HTML, CSS, dan JavaScript berada dalam satu 
 5. Jatah harian diperiksa (KV).
 6. Penyedia AI dipanggil. Bila gagal, dicoba penyedia berikutnya.
 
-## Susunan kode
+## Cara kerja penggabungan
 
-Permintaan ditawarkan ke daftar penangan (`HOOKS`) satu per satu, lalu ke `route`. Fitur baru ditambahkan sebagai
-bagian berkomentar `LANGKAH ...` tanpa membongkar fitur lama.
+Permintaan ditawarkan ke daftar penangan (`HOOKS`) satu per satu, lalu ke `route`. Berkas di `src/` digabung
+berurutan sesuai `urutan.txt` dan berbagi satu ruang nama. Berkas-berkas itu belum berupa modul yang berdiri sendiri,
+jadi urutannya tidak boleh diubah sembarangan.
 
 ## Cara memasang
 
-1. Buat tiga Worker di Cloudflare, lalu tempel `worker.js` masing-masing.
+1. Jalankan `node build.mjs`, buat tiga Worker di Cloudflare, lalu tempel `worker.js` masing-masing.
 2. Tambahkan binding: `DB` (D1), `LIMITS` (KV), dan `AI` (Workers AI). Web bantuan memakai D1 sendiri.
 3. Ganti `PROJECT-ID` dan `sb_publishable_ISI_PUNYAMU` dengan milik proyek Supabase-mu, atau isi
    `SUPABASE_URL` dan `SUPABASE_ANON_KEY` bila tersedia.
@@ -55,23 +101,28 @@ bagian berkomentar `LANGKAH ...` tanpa membongkar fitur lama.
 | Penyedia AI | `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `MISTRAL_API_KEY`, `ZAI_API_KEY`, `AIHUBMIX_API_KEY`, `SILICONFLOW_API_KEY` |
 | Cache dan pencarian | `PINECONE_API_KEY`, `PINECONE_HOST`, `TINYFISH_API_KEY`, `TAVILY_API_KEY` |
 | Admin dan bantuan | `ADMIN_EMAILS`, `ADMIN_EMAIL`, `HASH_SALT`, `VIP_KEY` |
+| Pembayaran otomatis (opsional) | `BAYAR_NOTIF_KEY` (Secret), `AUTO_BAYAR`, `GOPAY_NOMOR`, `GOPAY_NAMA` |
 | Panggilan (opsional) | `TURN_KEY_ID`, `TURN_KEY_API_TOKEN` |
 
-Tabel D1 dibuat otomatis oleh kode. Skema tabel dan fungsi Supabase belum disertakan di repositori ini.
+Tabel D1 dibuat otomatis oleh kode. Sebagian besar skema tabel dan fungsi Supabase belum disertakan. Fungsi untuk centang biru ada di `supabase/plus_ids.sql`.
 
 ## Keamanan
 
 - Permintaan penting membutuhkan token sesi yang diperiksa di server.
 - Pembatasan permintaan, alamat jebakan, dan pemblokiran IP sementara.
 - Sesi admin memakai cookie HttpOnly.
-- Pesan teks dienkripsi ujung ke ujung bila kedua pengguna mengaktifkan PIN. Media belum.
+- Pesan teks, foto, video, dan suara di chat dienkripsi ujung ke ujung bila kedua pengguna mengaktifkan PIN.
+  Belum diaudit pihak lain dan belum punya forward secrecy.
 
 Salinan publik ini tidak memuat kunci rahasia, gambar pembayaran, tanda tangan, tautan grup, maupun alamat panel admin.
 Sebagian nilai diganti dengan teks contoh.
 
 ## Keterbatasan
 
-Bergantung pada layanan AI pihak ketiga, enkripsi belum mencakup media, dan kode masih perlu dipecah menjadi modul.
+- Bergantung pada layanan AI pihak ketiga.
+- Sebagian bagian masih menimpa bagian sebelumnya dengan mengganti potongan teks. Ini perlu dirombak.
+- Berkas sumber belum menjadi modul `import`/`export`.
+- Belum ada pengujian otomatis di repositori.
 
 ## Bantuan yang dipakai
 

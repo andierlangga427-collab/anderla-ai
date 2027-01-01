@@ -1,0 +1,27 @@
+// Tata letak halaman keamanan
+ADMIN_ADDON.push(`(function(){if(window.__sek89)return;window.__sek89=1;
+var C="";
+C+=".s81{padding-bottom:calc(env(safe-area-inset-bottom) + 120px)}";
+C+=".s81 .sc{margin:22px 4px 10px}";
+C+=".s81 .cd{padding:14px 14px;margin-bottom:16px}";
+C+=".s81 .kp{gap:12px;margin-bottom:16px}";
+C+=".s81 .hero{margin:8px 0 16px}";
+C+=".s81 .inc{padding:14px 14px 12px;margin-bottom:14px}";
+C+=".s81 .inc .hd{gap:8px;margin-bottom:4px}";
+C+=".s81 .inc .mt{margin:10px 0 12px;line-height:1.5}";
+C+=".s81 .inc .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px}";
+C+=".s81 .inc .ac .bt,.s81 .inc .ac select{width:100%;min-width:0;height:38px;box-sizing:border-box}";
+C+=".s81 .inc .ac>:last-child:nth-child(odd){grid-column:1/-1}";
+C+=".s81 .loc{align-items:flex-start;gap:12px;padding:10px 0;line-height:1.45}";
+C+=".s81 .loc:last-child{border-bottom:0}";
+C+=".s81 .loc span:first-child{flex:1 1 auto;min-width:0}";
+C+=".s81 .loc span:last-child{flex:none;white-space:nowrap;font-weight:700;text-align:right}";
+C+=".s81 .term{max-height:300px;padding:6px 10px;line-height:1.5}";
+C+=".s81 .term>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.08)}";
+C+=".s81 .term>div:last-child{border-bottom:0}";
+C+=".s81 .lb81{margin-left:auto}.s81 .term .bl{margin-left:auto;font-size:11px}";
+C+=".s81 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 24px}";
+C+=".s81 .row2 .bt{width:100%;height:44px;padding:0 8px;font-size:12.5px}";
+C+="#tt81,.toast81,.tst81{bottom:calc(env(safe-area-inset-bottom) + 96px)}";
+var st=document.createElement("style");st.id="css89";st.textContent=C;document.head.appendChild(st);
+})();`);

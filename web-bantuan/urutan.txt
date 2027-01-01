@@ -1,0 +1,10 @@
+web-bantuan/src/inti/dasar.js
+web-bantuan/src/halaman/bantuan.js
+web-bantuan/src/halaman/kotak-masuk.js
+web-bantuan/src/halaman/tombol-grup-1.js
+web-bantuan/src/halaman/tombol-grup-2.js
+web-bantuan/src/tampilan/semua-halaman.js
+web-bantuan/src/tampilan/garis-tipis.js
+web-bantuan/src/keamanan/garam-ip.js
+web-bantuan/src/tampilan/latar-dan-warna.js
+web-bantuan/src/tampilan/tombol-biru.js
